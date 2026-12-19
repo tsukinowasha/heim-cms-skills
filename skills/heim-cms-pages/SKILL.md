@@ -20,7 +20,7 @@ Heim CMS の Pages は、静的なサイトのフォルダを送って公開す�
 
   出したい環境のトークンが無ければ、利用者に次を案内して止まります：app（https://app.heim-cms.jp）の「自分のトークン」で、用途「Pages のデプロイ」、サイトと環境（本番かステージング）を選んで発行し、エージェントを動かす環境に、本番なら `HEIM_DEPLOY_TOKEN_PRODUCTION`、ステージングなら `HEIM_DEPLOY_TOKEN_STAGING` として設定する（エージェントを起こす前に `export` する、direnv、パスワードマネージャーの `op run` など）。トークンはサイトと環境ごとです
 - **本番に公開する前に利用者に確かめる。** 両方のトークンが設定されていると、`--env` だけで本番にも出せてしまうので、この確かめが本番を守る唯一の関所です。本番（`--env production`）に公開するのは、利用者がそう頼んだときか、確かめて「はい」をもらったときだけです。迷ったらステージングに出すか、`--no-publish` で送るだけにします
-- **CLI の版を固定する。** 必ず `npx --yes @tsukinowa/heim-cms@0.1.2` の形で動かします（版の無い `@tsukinowa/heim-cms` や `@latest` にしない）
+- **CLI の版を固定する。** 必ず `npx --yes @tsukinowa/heim-cms@0.1.2` の形で動かします（版の無い `@tsukinowa/heim-cms` や `@latest` にしない）。`npm install -g` などで入っている `heim-cms` の命令は、古い版のことがあるので使いません（0.1.2 より前は環境ごとのトークンの名前を読まず、`HEIM_DEPLOY_TOKEN` が無いと言って止まります）。CLI の誤りが手順と合わないときは、まず `npx --yes @tsukinowa/heim-cms@0.1.2 --version` で版を確かめます
 - **`--env` を必ず書く。** 省くと本番になるので、`deploy`、`publish`、`list` のどれにも `--env production` か `--env staging` を付けます
 - サイトの ID は英小文字と数字だけです。分からなければ利用者に聞きます（app のサイトの名前、または `https://<サイト>.heimur.jp/` の `<サイト>`）
 

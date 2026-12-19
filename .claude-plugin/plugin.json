@@ -1,6 +1,6 @@
 {
   "name": "heim-cms",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Heim CMS の Pages に静的なサイトをデプロイする（CLI @tsukinowa/heim-cms）",
   "author": {
     "name": "Tsukinowa Inc.",
