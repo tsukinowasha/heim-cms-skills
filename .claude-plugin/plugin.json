@@ -1,0 +1,10 @@
+{
+  "name": "heim-cms",
+  "version": "0.1.0",
+  "description": "Heim CMS の Pages に静的なサイトをデプロイする（CLI @tsukinowa/heim-cms）",
+  "author": { "name": "Tsukinowa Inc.", "url": "https://heim.tsukinowa.jp/cms/" },
+  "homepage": "https://heim.tsukinowa.jp/cms/",
+  "repository": "https://github.com/tsukinowasha/heim-cms-skills",
+  "license": "MIT",
+  "keywords": ["heim-cms", "deploy", "static-site"]
+}
