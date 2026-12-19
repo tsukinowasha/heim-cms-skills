@@ -12,32 +12,33 @@ Heim CMS の Pages は、静的なサイトのフォルダを送って公開す�
 
 ## 守ること
 
-- **トークンを扱わない。** デプロイのトークン（`hcmsd_` で始まる）をチャットで尋ねない、表示しない、ファイルに書かない、コマンドの引数に書かない。CLI は環境変数 `HEIM_DEPLOY_TOKEN` だけで受けます。設定されているかは、値を出さずに確かめます。
+- **トークンを扱わない。** デプロイのトークン（`hcmsd_` で始まる）をチャットで尋ねない、表示しない、ファイルに書かない、コマンドの引数に書かない。CLI は環境変数だけで受け、`--env` の環境の名前（本番は `HEIM_DEPLOY_TOKEN_PRODUCTION`、ステージングは `HEIM_DEPLOY_TOKEN_STAGING`）を先に、無ければ `HEIM_DEPLOY_TOKEN` を使います。どれが設定されているかは、名前だけを、値を出さずに確かめます。
 
   ```sh
-  test -n "$HEIM_DEPLOY_TOKEN" && echo "HEIM_DEPLOY_TOKEN は設定済み" || echo "HEIM_DEPLOY_TOKEN が無い"
+  for v in HEIM_DEPLOY_TOKEN_PRODUCTION HEIM_DEPLOY_TOKEN_STAGING HEIM_DEPLOY_TOKEN; do [ -n "$(printenv "$v")" ] && echo "$v は設定済み" || echo "$v は無い"; done
   ```
 
-  無ければ、利用者に次を案内して止まります：app（https://app.heim-cms.jp）の「自分のトークン」で、用途「Pages のデプロイ」、サイトと環境（本番かステージング）を選んで発行し、エージェントを動かす環境に `HEIM_DEPLOY_TOKEN` として設定する（エージェントを起こす前に `export` する、direnv、パスワードマネージャーの `op run` など）。トークンはサイトと環境ごとです
-- **本番に公開する前に利用者に確かめる。** 本番（`--env production`、省いたときも本番）に公開するのは、利用者がそう頼んだときか、確かめて「はい」をもらったときだけです。迷ったらステージングに出すか、`--no-publish` で送るだけにします
-- **CLI の版を固定する。** 必ず `npx --yes @tsukinowa/heim-cms@0.1.1` の形で動かします（版の無い `@tsukinowa/heim-cms` や `@latest` にしない）
+  出したい環境のトークンが無ければ、利用者に次を案内して止まります：app（https://app.heim-cms.jp）の「自分のトークン」で、用途「Pages のデプロイ」、サイトと環境（本番かステージング）を選んで発行し、エージェントを動かす環境に、本番なら `HEIM_DEPLOY_TOKEN_PRODUCTION`、ステージングなら `HEIM_DEPLOY_TOKEN_STAGING` として設定する（エージェントを起こす前に `export` する、direnv、パスワードマネージャーの `op run` など）。トークンはサイトと環境ごとです
+- **本番に公開する前に利用者に確かめる。** 両方のトークンが設定されていると、`--env` だけで本番にも出せてしまうので、この確かめが本番を守る唯一の関所です。本番（`--env production`）に公開するのは、利用者がそう頼んだときか、確かめて「はい」をもらったときだけです。迷ったらステージングに出すか、`--no-publish` で送るだけにします
+- **CLI の版を固定する。** 必ず `npx --yes @tsukinowa/heim-cms@0.1.2` の形で動かします（版の無い `@tsukinowa/heim-cms` や `@latest` にしない）
+- **`--env` を必ず書く。** 省くと本番になるので、`deploy`、`publish`、`list` のどれにも `--env production` か `--env staging` を付けます
 - サイトの ID は英小文字と数字だけです。分からなければ利用者に聞きます（app のサイトの名前、または `https://<サイト>.heimur.jp/` の `<サイト>`）
 
 ## デプロイの手順
 
 1. **書き出すフォルダを決める。** プロジェクトを見て、静的に書き出す命令と書き出し先を確かめます（`package.json` の `build`、フレームワークの設定。よくある書き出し先は `dist`、`out`、`build`、`public`、`_site`）。書き出してから、フォルダのいちばん上に `index.html` があることを確かめます。無いとトップページが 404 になります。サーバーで動く機能（API ルート、SSR）は Pages では動かないので、静的に書き出す設定にします
-2. **トークンを確かめる**（上の「守ること」）。トークンは本番かステージングのどちらか一方にしか使えず、値からはどちらか分かりません。どちらの環境のトークンかは利用者に聞き、`--env` をそれに合わせます。ステージングに出した後に本番に出すには、利用者が `HEIM_DEPLOY_TOKEN` を本番のトークンに替える必要があります（エージェントは替えません。替えてもらってから続けます）。`--env` とトークンの環境が合わないと断られるので、そのときはほかの環境で試し直さずに止まり、利用者に聞きます
+2. **トークンを確かめる**（上の「守ること」）。トークンは本番かステージングのどちらか一方にしか使えません。CLI は使った変数の名前を標準エラーに出す（`トークン：HEIM_DEPLOY_TOKEN_STAGING` など）ので、意図した名前かを見ます。`HEIM_DEPLOY_TOKEN` しか無いときは、値からはどちらの環境のものか分からないので、利用者に聞いて `--env` を合わせます。その場合、ステージングの後に本番に出すには、利用者にトークンを替えるか `HEIM_DEPLOY_TOKEN_PRODUCTION` を足してもらいます（エージェントは替えません）。`--env` とトークンの環境が合わないと断られるので、そのときはほかの環境で試し直さずに止まり、利用者に聞きます
 3. **ステージングで確かめる**（ステージングのトークンがあるとき）
 
    ```sh
-   npx --yes @tsukinowa/heim-cms@0.1.1 deploy dist --site <サイト> --env staging --message "<何を変えたか>"
+   npx --yes @tsukinowa/heim-cms@0.1.2 deploy dist --site <サイト> --env staging --message "<何を変えたか>"
    ```
 
    `https://<サイト>-stg.heimur.jp/` で見てもらいます。ステージングにはいつも Basic 認証がかかっています。見るための名前とパスワードの出し方を、下の「ステージングを見る」のとおりに案内します
 4. **本番に出す**（利用者に確かめてから）。ステージングで見たデプロイをそのまま出すなら、本番のトークンで `publish` します（ファイルは送り直しません）
 
    ```sh
-   npx --yes @tsukinowa/heim-cms@0.1.1 publish <デプロイの ID> --site <サイト> --env production
+   npx --yes @tsukinowa/heim-cms@0.1.2 publish <デプロイの ID> --site <サイト> --env production
    ```
 
    直に本番に出すなら `deploy dist --site <サイト> --env production` です
@@ -71,8 +72,8 @@ Heim CMS の Pages は、静的なサイトのフォルダを送って公開す�
 `list` で戻したいデプロイの ID を探し、`publish` します。ファイルは送り直しません。古いデプロイは掃除されて公開できなくなることがあります（references/deploys.md）。
 
 ```sh
-npx --yes @tsukinowa/heim-cms@0.1.1 list --site <サイト>
-npx --yes @tsukinowa/heim-cms@0.1.1 publish <デプロイの ID> --site <サイト> --env production
+npx --yes @tsukinowa/heim-cms@0.1.2 list --site <サイト> --env production
+npx --yes @tsukinowa/heim-cms@0.1.2 publish <デプロイの ID> --site <サイト> --env production
 ```
 
 ## 送らないものと規則のファイル

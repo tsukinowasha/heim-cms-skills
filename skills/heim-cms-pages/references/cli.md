@@ -5,14 +5,14 @@
 `@tsukinowa/heim-cms` は、Pages にデプロイする CLI です。依存するパッケージは無く、Node.js 20 以上で動きます。
 
 ```sh
-npx --yes @tsukinowa/heim-cms@0.1.1 --help
+npx --yes @tsukinowa/heim-cms@0.1.2 --help
 ```
 
-バージョンは `@0.1.1` のように固定して書いてください。知らないうちに新しいバージョンが動かないようにするためです。
+バージョンは `@0.1.2` のように固定して書いてください。知らないうちに新しいバージョンが動かないようにするためです。
 
 ## トークン
 
-トークンは環境変数 `HEIM_DEPLOY_TOKEN` だけで受けます。引数には書けません（プロセスの一覧やログに出ないように）。
+トークンは環境変数だけで受けます。引数には書けません（プロセスの一覧やログに出ないように）。
 
 ```sh
 export HEIM_DEPLOY_TOKEN=hcmsd_...
@@ -20,12 +20,22 @@ export HEIM_DEPLOY_TOKEN=hcmsd_...
 
 デプロイのトークン（`hcmsd_` で始まるもの）は、トークンの画面で、用途「Pages のデプロイ」で発行します（[最初のデプロイ](first-deploy.md)）。トークンはサイトと環境ごとです。本番とステージングの両方に出すなら、2 つ作ります。
 
+2 つのトークンを環境ごとの名前で置いておくと、`--env` を替えるだけで出し分けられます（トークンを入れ替えなくて済みます）。
+
+```sh
+export HEIM_DEPLOY_TOKEN_PRODUCTION=hcmsd_...   # 本番のトークン
+export HEIM_DEPLOY_TOKEN_STAGING=hcmsd_...      # ステージングのトークン
+npx --yes @tsukinowa/heim-cms@0.1.2 deploy dist --site <サイト> --env staging
+```
+
+CLI は、`--env` の環境の名前（`HEIM_DEPLOY_TOKEN_PRODUCTION` か `HEIM_DEPLOY_TOKEN_STAGING`）を先に見て、無ければ（空のときも）`HEIM_DEPLOY_TOKEN` を使います。どの名前を使ったかを標準エラーに出します（値は出しません）。環境ごとの名前は 0.1.2 からです。
+
 ## 命令
 
 ```
 heim-cms deploy <フォルダ> --site <サイト> [--env production|staging] [--message <メモ>] [--no-publish]
 heim-cms publish <デプロイ> --site <サイト> [--env production|staging]
-heim-cms list --site <サイト>
+heim-cms list --site <サイト> [--env production|staging]
 heim-cms --help
 heim-cms --version
 ```
@@ -35,7 +45,7 @@ heim-cms --version
 フォルダを送り、送り終えたら公開します。
 
 ```sh
-npx --yes @tsukinowa/heim-cms@0.1.1 deploy dist --site <サイト> --env production --message "v1.2.3"
+npx --yes @tsukinowa/heim-cms@0.1.2 deploy dist --site <サイト> --env production --message "v1.2.3"
 ```
 
 - 前のデプロイから変わったファイルだけを送ります
@@ -49,17 +59,17 @@ npx --yes @tsukinowa/heim-cms@0.1.1 deploy dist --site <サイト> --env product
 確定したデプロイを環境に公開します。前のデプロイに戻すとき、ステージングで確認したデプロイを本番に出すときに使います。ファイルは送り直しません。
 
 ```sh
-npx --yes @tsukinowa/heim-cms@0.1.1 publish abcdefghijklmnop --site <サイト> --env production
+npx --yes @tsukinowa/heim-cms@0.1.2 publish abcdefghijklmnop --site <サイト> --env production
 ```
 
 `--env` を省くと `production` です。ステージングのトークンで使うときは `--env staging` を付けてください。
 
 ### list
 
-トークンの環境から見えるデプロイを、新しい順に 50 個まで出します。ほかの環境で作ってそちらにだけ公開中のデプロイは出ないので、Pages の画面で見てください（ID、日時、状態、ファイルの数と大きさ、公開中か、メモ）。
+トークンの環境（`--env` で選んだトークンの環境）から見えるデプロイを、新しい順に 50 個まで出します。ほかの環境で作ってそちらにだけ公開中のデプロイは出ないので、Pages の画面で見てください（ID、日時、状態、ファイルの数と大きさ、公開中か、メモ）。
 
 ```sh
-npx --yes @tsukinowa/heim-cms@0.1.1 list --site <サイト>
+npx --yes @tsukinowa/heim-cms@0.1.2 list --site <サイト> --env production
 ```
 
 ## オプション
@@ -78,7 +88,9 @@ npx --yes @tsukinowa/heim-cms@0.1.1 list --site <サイト>
 
 | 名前 | 意味 |
 |---|---|
-| `HEIM_DEPLOY_TOKEN` | デプロイのトークン（必須） |
+| `HEIM_DEPLOY_TOKEN_PRODUCTION` | 本番のデプロイのトークン（`--env production` のとき、`HEIM_DEPLOY_TOKEN` より先に使います） |
+| `HEIM_DEPLOY_TOKEN_STAGING` | ステージングのデプロイのトークン（`--env staging` のとき、`HEIM_DEPLOY_TOKEN` より先に使います） |
+| `HEIM_DEPLOY_TOKEN` | デプロイのトークン（環境ごとの名前が無いときに使います） |
 | `HEIM_APP_URL` | app の URL（`--app` と同じ。ふつうは不要です） |
 
 ## 出力と終わりの番号
@@ -122,13 +134,14 @@ GitHub Actions では、`deploy` が `GITHUB_OUTPUT` に `deploy-id` と `publis
 5. サイトを書き出した後に、CLI を動かします
 
    ```sh
-   npx --yes @tsukinowa/heim-cms@0.1.1 deploy dist --site <サイト> --env "$HEIM_ENV" --message "${GITHUB_SHA::7}"
+   npx --yes @tsukinowa/heim-cms@0.1.2 deploy dist --site <サイト> --env "$HEIM_ENV" --message "${GITHUB_SHA::7}"
    ```
 
    `HEIM_ENV` には、ジョブの Environment と同じ `production` か `staging` を入れます
 
 気をつけること：
 
+- CI では、Environment ごとに `HEIM_DEPLOY_TOKEN` を 1 つだけ置いてください（本番とステージングのトークンを同じジョブに渡さない）
 - 本番のトークンをリポジトリの秘密にしないでください。プルリクエストでワークフローを書き換えると取り出せます
 - フォークと Dependabot のプルリクエストには秘密が渡りません。そのジョブは飛ばしてください
 - ブランチ名などの式は `run` に直に埋めず、環境変数で渡してください（シェルに入らないように）
@@ -172,7 +185,7 @@ jobs:
           # 式を run に直に埋めず、環境変数で渡す（ブランチ名などがシェルに入らないように）
           WHERE: ${{ github.event_name == 'push' && github.ref_name || format('PR #{0}', github.event.number) }}
           COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: npx --yes @tsukinowa/heim-cms@0.1.1 deploy dist --site <サイト> --env "$HEIM_ENV" --message "${COMMIT::7} $WHERE"
+        run: npx --yes @tsukinowa/heim-cms@0.1.2 deploy dist --site <サイト> --env "$HEIM_ENV" --message "${COMMIT::7} $WHERE"
       - env:
           DEPLOY_ID: ${{ steps.heim.outputs.deploy-id }}
         run: echo "デプロイ $DEPLOY_ID"
@@ -185,7 +198,7 @@ jobs:
 app に同じ CLI の写しを置いています。取ってから `node` で動かせます。
 
 ```sh
-curl -fsSLO https://app.heim-cms.jp/static/heim-cms-0.1.1.mjs
-node heim-cms-0.1.1.mjs deploy dist --site <サイト>
+curl -fsSLO https://app.heim-cms.jp/static/heim-cms-0.1.2.mjs
+node heim-cms-0.1.2.mjs deploy dist --site <サイト>
 ```
 

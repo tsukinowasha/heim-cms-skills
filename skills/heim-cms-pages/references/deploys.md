@@ -21,10 +21,10 @@ Pages のサイトには、本番とステージングの 2 つの環境があ�
 
 本番に公開しても、ファイルは送り直しません。ステージングで見たものと同じ中身が本番に出ます。
 
-CLI で同じことをするときは、本番のトークンで `publish` を使います。
+CLI で同じことをするときは、本番のトークンで `publish` を使います。本番のトークンを `HEIM_DEPLOY_TOKEN_PRODUCTION` に置いておくと、ステージングのトークンと入れ替えずに済みます（[CLI リファレンス](cli.md)）。
 
 ```sh
-HEIM_DEPLOY_TOKEN=hcmsd_... npx --yes @tsukinowa/heim-cms@0.1.1 publish <デプロイ> --site <サイト> --env production
+npx --yes @tsukinowa/heim-cms@0.1.2 publish <デプロイ> --site <サイト> --env production
 ```
 
 `<デプロイ>` はデプロイの ID（16 文字）です。Pages の画面のデプロイの一覧、`deploy` の出力、`list` で分かります（`list` は使ったトークンの環境から見えるものだけで、ほかの環境にだけ公開中のデプロイは出ません）。
