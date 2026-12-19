@@ -33,10 +33,11 @@ gh skill install tsukinowasha/heim-cms-skills heim-cms-pages --agent claude-code
 
 ## トークン
 
-デプロイには、app の「自分のトークン」で発行するデプロイのトークン（`hcmsd_` で始まる）が要ります。エージェントを動かす環境の環境変数 `HEIM_DEPLOY_TOKEN` に設定してください。スキルはトークンをチャットで尋ねたり表示したりしません。
+デプロイには、app の「自分のトークン」で発行するデプロイのトークン（`hcmsd_` で始まる）が要ります。トークンは本番とステージングで別々です。エージェントを動かす環境の環境変数に、本番は `HEIM_DEPLOY_TOKEN_PRODUCTION`、ステージングは `HEIM_DEPLOY_TOKEN_STAGING` として設定してください（CLI 0.1.2 から。`HEIM_DEPLOY_TOKEN` 1 つでも動きます）。スキルはトークンをチャットで尋ねたり表示したりしません。
 
 ```sh
-export HEIM_DEPLOY_TOKEN=hcmsd_...   # エージェントを起こす前に
+export HEIM_DEPLOY_TOKEN_STAGING=hcmsd_...      # エージェントを起こす前に
+export HEIM_DEPLOY_TOKEN_PRODUCTION=hcmsd_...   # 本番にも出すなら
 ```
 
 本番への公開は、エージェントが確かめてから行います。

@@ -69,7 +69,7 @@ Heim CMS の Pages は、静的なサイトのフォルダを送って公開す�
 
 ## 前のデプロイに戻す
 
-`list` で戻したいデプロイの ID を探し、`publish` します。ファイルは送り直しません。古いデプロイは掃除されて公開できなくなることがあります（references/deploys.md）。
+`list` で戻したいデプロイの ID を探し、`publish` します。`--env` は戻したい環境にします（下の例は本番。本番に戻すときも、利用者に確かめてから）。ファイルは送り直しません。古いデプロイは掃除されて公開できなくなることがあります（references/deploys.md）。
 
 ```sh
 npx --yes @tsukinowa/heim-cms@0.1.2 list --site <サイト> --env production
