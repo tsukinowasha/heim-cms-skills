@@ -5,10 +5,10 @@
 `@tsukinowa/heim-cms`は、PagesにデプロイするためのCLIです。依存パッケージはなく、Node.js 20以上で動作します。
 
 ```sh
-npx --yes @tsukinowa/heim-cms@0.1.2 --help
+npx --yes @tsukinowa/heim-cms@0.1.3 --help
 ```
 
-バージョンは`@0.1.2`のように固定して書いてください。意図せず新しいバージョンが実行されるのを防ぐためです。
+バージョンは`@0.1.3`のように固定して書いてください。意図せず新しいバージョンが実行されるのを防ぐためです。
 
 ## トークン
 
@@ -25,7 +25,7 @@ export HEIM_DEPLOY_TOKEN=hcmsd_...
 ```sh
 export HEIM_DEPLOY_TOKEN_PRODUCTION=hcmsd_...   # 本番のトークン
 export HEIM_DEPLOY_TOKEN_STAGING=hcmsd_...      # ステージングのトークン
-npx --yes @tsukinowa/heim-cms@0.1.2 deploy dist --site <サイト> --env staging
+npx --yes @tsukinowa/heim-cms@0.1.3 deploy dist --site <サイト> --env staging
 ```
 
 CLIは、`--env`の環境に対応する名前（`HEIM_DEPLOY_TOKEN_PRODUCTION`か`HEIM_DEPLOY_TOKEN_STAGING`）を先に参照し、なければ（空のときも）`HEIM_DEPLOY_TOKEN`を使います。どの名前を使ったかを標準エラーに出力します（値は出力しません）。環境ごとの名前は0.1.2から使えます。
@@ -45,7 +45,7 @@ heim-cms --version
 フォルダをアップロードし、完了したら公開します。
 
 ```sh
-npx --yes @tsukinowa/heim-cms@0.1.2 deploy dist --site <サイト> --env production --message "v1.2.3"
+npx --yes @tsukinowa/heim-cms@0.1.3 deploy dist --site <サイト> --env production --message "v1.2.3"
 ```
 
 - 前のデプロイから変更されたファイルだけを送ります
@@ -59,7 +59,7 @@ npx --yes @tsukinowa/heim-cms@0.1.2 deploy dist --site <サイト> --env product
 確定したデプロイを環境に公開します。前のデプロイに戻すときや、ステージングで確認したデプロイを本番に公開するときに使います。ファイルは再送しません。
 
 ```sh
-npx --yes @tsukinowa/heim-cms@0.1.2 publish abcdefghijklmnop --site <サイト> --env production
+npx --yes @tsukinowa/heim-cms@0.1.3 publish abcdefghijklmnop --site <サイト> --env production
 ```
 
 `--env`を省略すると`production`になります。ステージングのトークンで使うときは`--env staging`を付けてください。
@@ -69,7 +69,7 @@ npx --yes @tsukinowa/heim-cms@0.1.2 publish abcdefghijklmnop --site <サイト> 
 トークンの環境（`--env`で選んだトークンの環境）から見えるデプロイを、新しい順に50個まで表示します。ほかの環境で作成し、その環境にだけ公開中のデプロイは表示されないため、Pagesの画面で確認してください（ID、日時、状態、ファイルの数とサイズ、公開中かどうか、メモ）。
 
 ```sh
-npx --yes @tsukinowa/heim-cms@0.1.2 list --site <サイト> --env production
+npx --yes @tsukinowa/heim-cms@0.1.3 list --site <サイト> --env production
 ```
 
 ## オプション
@@ -134,7 +134,7 @@ GitHub Actionsでは、`deploy`が`GITHUB_OUTPUT`に`deploy-id`と`published`を
 5. サイトを書き出した後に、CLIを実行します
 
    ```sh
-   npx --yes @tsukinowa/heim-cms@0.1.2 deploy dist --site <サイト> --env "$HEIM_ENV" --message "${GITHUB_SHA::7}"
+   npx --yes @tsukinowa/heim-cms@0.1.3 deploy dist --site <サイト> --env "$HEIM_ENV" --message "${GITHUB_SHA::7}"
    ```
 
    `HEIM_ENV`には、ジョブのEnvironmentと同じ`production`か`staging`を設定します
@@ -185,7 +185,7 @@ jobs:
           # 式を run に直に埋めず、環境変数で渡す（ブランチ名などがシェルに入らないように）
           WHERE: ${{ github.event_name == 'push' && github.ref_name || format('PR #{0}', github.event.number) }}
           COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: npx --yes @tsukinowa/heim-cms@0.1.2 deploy dist --site <サイト> --env "$HEIM_ENV" --message "${COMMIT::7} $WHERE"
+        run: npx --yes @tsukinowa/heim-cms@0.1.3 deploy dist --site <サイト> --env "$HEIM_ENV" --message "${COMMIT::7} $WHERE"
       - env:
           DEPLOY_ID: ${{ steps.heim.outputs.deploy-id }}
         run: echo "デプロイ $DEPLOY_ID"
@@ -198,6 +198,6 @@ jobs:
 appに同じCLIのコピーを置いています。ダウンロードして`node`で実行できます。
 
 ```sh
-curl -fsSLO https://app.heim-cms.jp/static/heim-cms-0.1.2.mjs
-node heim-cms-0.1.2.mjs deploy dist --site <サイト>
+curl -fsSLO https://app.heim-cms.jp/static/heim-cms-0.1.3.mjs
+node heim-cms-0.1.3.mjs deploy dist --site <サイト>
 ```

@@ -24,7 +24,7 @@ Pagesのサイトには、本番とステージングの2つの環境があり�
 CLIで同じことをするときは、本番のトークンで`publish`を使います。本番のトークンを`HEIM_DEPLOY_TOKEN_PRODUCTION`に設定しておくと、ステージングのトークンと入れ替える必要がありません（[CLIリファレンス](cli.md)）。
 
 ```sh
-npx --yes @tsukinowa/heim-cms@0.1.2 publish <デプロイ> --site <サイト> --env production
+npx --yes @tsukinowa/heim-cms@0.1.3 publish <デプロイ> --site <サイト> --env production
 ```
 
 `<デプロイ>`はデプロイのID（16文字）です。Pagesの画面のデプロイの一覧、`deploy`の出力、`list`で確認できます（`list`に表示されるのは使ったトークンの環境から見えるものだけで、ほかの環境にだけ公開中のデプロイは表示されません）。

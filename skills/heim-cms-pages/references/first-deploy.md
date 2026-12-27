@@ -63,7 +63,7 @@ CLIはnpmの`@tsukinowa/heim-cms`です。Node.js 20以上で動作します。
 
 ```sh
 export HEIM_DEPLOY_TOKEN=hcmsd_...
-npx --yes @tsukinowa/heim-cms@0.1.2 deploy dist --site <サイト> --env production --message "最初のデプロイ"
+npx --yes @tsukinowa/heim-cms@0.1.3 deploy dist --site <サイト> --env production --message "最初のデプロイ"
 ```
 
 `dist`は、書き出したサイトのフォルダに置き換えてください。アップロードが完了すると、本番に公開します。
