@@ -31,6 +31,30 @@ gh skill install tsukinowasha/heim-cms-skills heim-cms-pages --agent claude-code
 /plugin install heim-cms@heim-cms
 ```
 
+## 更新
+
+### npx skills・gh skill
+
+入れたときと同じコマンドをもう一度実行すると、最新のスキルに置き換わります。
+
+### Claude Code のプラグイン
+
+```
+/plugin marketplace update heim-cms
+/reload-plugins
+```
+
+1 行目でマーケットプレイスと、入れてあるプラグインが最新になります。2 行目で開いているセッションに読み込み直します（新しいセッションを始めるのでもかまいません）。
+
+ターミナルからは次のコマンドで更新できます。
+
+```sh
+claude plugin marketplace update heim-cms
+claude plugin update heim-cms@heim-cms
+```
+
+外部のマーケットプレイスは、初めは自動で更新されません。自動で更新するには、`/plugin` の「Marketplaces」で heim-cms を選び、自動更新を有効にしてください。
+
 ## トークン
 
 デプロイには、app の「自分のトークン」で発行するデプロイのトークン（`hcmsd_` で始まる）が要ります。トークンは本番とステージングで別々です。エージェントを動かす環境の環境変数に、本番は `HEIM_DEPLOY_TOKEN_PRODUCTION`、ステージングは `HEIM_DEPLOY_TOKEN_STAGING` として設定してください（CLI 0.1.2 から。`HEIM_DEPLOY_TOKEN` 1 つでも動きます）。スキルはトークンをチャットで尋ねたり表示したりしません。
